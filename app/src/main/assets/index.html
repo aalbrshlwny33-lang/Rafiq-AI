@@ -1,54 +1,354 @@
-package com.rafiq.ai
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
 
-import android.os.Bundle
-import android.graphics.Color
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.appcompat.app.AppCompatActivity
+<title>رفيق AI</title>
 
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var webView: WebView
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        window.statusBarColor = Color.parseColor("#101018")
-        window.navigationBarColor = Color.parseColor("#101018")
-
-        webView = WebView(this)
-
-        webView.setBackgroundColor(
-            Color.parseColor("#101018")
-        )
-
-        setContentView(webView)
-
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            allowFileAccess = false
-            allowContentAccess = false
-            setSupportZoom(false)
-            builtInZoomControls = false
-            displayZoomControls = false
-            blockNetworkLoads = true
-        }
-
-        webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: android.webkit.WebResourceRequest
-            ): Boolean {
-                return true
-            }
-        }
-
-        webView.loadUrl("file:///android_asset/index.html")
-    }
-
-    override fun onDestroy() {
-        webView.destroy()
-        super.onDestroy()
-    }
+<style>
+*{
+box-sizing:border-box;
 }
+
+body{
+margin:0;
+background:#0d0d18;
+color:white;
+font-family:Arial,sans-serif;
+height:100vh;
+height:100dvh;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+}
+
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:#171726;
+padding:16px;
+border-bottom:1px solid #303047;
+}
+
+.logo{
+font-size:23px;
+font-weight:bold;
+color:#bf9aff;
+}
+
+button{
+border:none;
+color:white;
+font-family:inherit;
+cursor:pointer;
+}
+
+.icon{
+background:#292940;
+border-radius:14px;
+width:45px;
+height:45px;
+font-size:23px;
+}
+
+#chat{
+flex:1;
+overflow-y:auto;
+padding:17px;
+min-height:0;
+}
+
+.welcome{
+text-align:center;
+padding-top:35px;
+}
+
+.robot{
+width:100px;
+height:100px;
+margin:auto;
+border-radius:30px;
+background:linear-gradient(135deg,#995aff,#5432cf);
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:55px;
+box-shadow:0 0 35px #7744dd55;
+}
+
+h1{
+font-size:27px;
+margin-top:25px;
+color:#c5a6ff;
+}
+
+.subtitle{
+color:#aaaac0;
+font-size:17px;
+}
+
+.cards{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:35px;
+}
+
+.card{
+background:#1c1c30;
+border:1px solid #353550;
+border-radius:18px;
+padding:22px 8px;
+font-size:16px;
+}
+
+.card:active{
+background:#59369b;
+}
+
+.message{
+width:fit-content;
+max-width:88%;
+padding:14px;
+border-radius:20px;
+margin-bottom:15px;
+line-height:1.8;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+font-size:17px;
+}
+
+.user{
+background:linear-gradient(135deg,#8c50eb,#6032c4);
+margin-left:auto;
+}
+
+.bot{
+background:#222238;
+margin-right:auto;
+}
+
+.copy{
+display:block;
+background:transparent;
+color:#d3beff;
+font-size:12px;
+margin-top:8px;
+}
+
+footer{
+padding:12px;
+background:#0d0d18;
+}
+
+.input-box{
+display:flex;
+align-items:center;
+gap:10px;
+background:#1d1d30;
+border:1px solid #393959;
+border-radius:28px;
+padding:8px;
+}
+
+textarea{
+flex:1;
+min-width:0;
+background:transparent;
+border:none;
+outline:none;
+color:white;
+font-size:17px;
+font-family:inherit;
+resize:none;
+padding:9px;
+}
+
+.send{
+width:46px;
+height:46px;
+border-radius:50%;
+background:linear-gradient(135deg,#aa72ff,#6535df);
+font-size:26px;
+}
+
+.note{
+text-align:center;
+font-size:11px;
+color:#9999b5;
+margin-top:10px;
+}
+
+#history{
+position:fixed;
+inset:0;
+background:#121220;
+padding:20px;
+z-index:20;
+overflow-y:auto;
+}
+
+[hidden]{
+display:none!important;
+}
+
+.history-item{
+width:100%;
+padding:16px;
+margin-bottom:10px;
+border-radius:15px;
+background:#272740;
+text-align:right;
+font-size:16px;
+overflow-wrap:anywhere;
+}
+
+.delete{
+background:#852c45;
+padding:14px;
+border-radius:12px;
+margin-top:20px;
+font-size:15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<button class="icon"
+onclick="showHistory()">☰</button>
+
+<div class="logo">✦ رفيق AI</div>
+
+<button class="icon"
+onclick="newChat()">＋</button>
+</header>
+
+<main id="chat"></main>
+
+<footer>
+
+<div class="input-box">
+
+<textarea
+id="input"
+rows="1"
+dir="auto"
+placeholder="اكتب رسالتك هنا..."></textarea>
+
+<button class="send"
+onclick="sendMessage()">↑</button>
+
+</div>
+
+<div class="note" id="status">
+رفيق AI • نسخة تجريبية
+</div>
+
+</footer>
+
+<section id="history" hidden>
+
+<button class="icon"
+onclick="closeHistory()">✕</button>
+
+<h2>💬 محادثاتي</h2>
+
+<div id="historyList"></div>
+
+<button class="delete"
+onclick="askDelete()">
+🗑 حذف جميع المحادثات
+</button>
+
+<div id="confirmDelete" hidden>
+
+<p>هل تريد حذف جميع المحادثات؟</p>
+
+<button class="delete"
+onclick="clearAll()">تأكيد الحذف</button>
+
+<button class="icon"
+onclick="cancelDelete()">✕</button>
+
+</div>
+
+</section>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+const panel=document.getElementById("history");
+
+let conversations=[];
+let current=-1;
+
+try{
+const saved=JSON.parse(
+localStorage.getItem("rafiq_chats")||"[]"
+);
+
+if(Array.isArray(saved)){
+conversations=saved;
+}
+}catch(e){
+conversations=[];
+}
+
+function save(){
+try{
+localStorage.setItem(
+"rafiq_chats",
+JSON.stringify(conversations)
+);
+}catch(e){
+document.getElementById("status").textContent=
+"تعذر حفظ المحادثات";
+}
+}
+
+function welcome(){
+chat.innerHTML=`
+<div class="welcome">
+
+<div class="robot">🤖</div>
+
+<h1>مرحباً، أنا رفيقك</h1>
+
+<p class="subtitle">
+كيف يمكنني مساعدتك اليوم؟
+</p>
+
+<div class="cards">
+
+<button class="card"
+onclick="suggest('اكتب لي مقالاً عن ')">
+📝 كتابة مقال
+</button>
+
+<button class="card"
+onclick="suggest('ترجم لي النص التالي: ')">
+🌍 الترجمة
+</button>
+
+<button class="card"
+onclick="suggest('ساعدني في البرمجة: ')">
+💻 البرمجة
+</button>
+
+<button class="card"
+onclick="suggest('اشرح لي هذا الدرس: ')">
+📚 الدراسة
+</button>
+
+<button class="card"
+onclick="suggest('اقترح علي أفكاراً عن ')">
+💡 أفكار جديدة
+</button>
+
+<button class="card"
+onclick="suggest('أريد 
