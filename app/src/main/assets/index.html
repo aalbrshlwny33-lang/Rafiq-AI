@@ -5,6 +5,8 @@
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0">
 
+<meta http-equiv="Content-Security-Policy"
+content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>رفيق AI</title>
 
 <style>
@@ -127,6 +129,17 @@ padding:0;
 font-size:25px;
 }
 
+#model-picker{
+margin:8px auto 0;
+display:block;
+min-height:44px;
+padding:8px 14px;
+font-size:14px;
+}
+
+#model-picker[hidden]{display:none}
+#model-picker:disabled,#send:disabled{opacity:.6}
+
 #status{
 text-align:center;
 font-size:13px;
@@ -187,6 +200,7 @@ placeholder="اكتب رسالتك هنا..."></textarea>
 
 </div>
 
+<button id="model-picker" type="button" hidden>اختيار نموذج Gemma من الجهاز</button>
 <div id="status" role="status">
 وضع تجريبي: محرك الذكاء الاصطناعي غير متصل
 </div>
@@ -200,6 +214,57 @@ var chat=document.getElementById("chat");
 var input=document.getElementById("message");
 var statusBox=document.getElementById("status");
 var welcome=document.getElementById("welcome");
+var send=document.getElementById("send");
+var modelPicker=document.getElementById("model-picker");
+var bridge=window.RafiqModel;
+var modelReady=false;
+var requestId=0;
+var pending=null;
+var state="demo";
+var modelStatus={
+ demo:"وضع تجريبي: محرك الذكاء الاصطناعي غير متصل",
+ picking:"اختيار نموذج Gemma متوافق بصيغة .task من الجهاز. الإرسال تجريبي إلى أن يجهز النموذج.",
+ importing:"جاري نسخ النموذج إلى التطبيق. الإرسال تجريبي إلى أن يجهز النموذج.",
+ loading:"جاري تشغيل النموذج على الجهاز. الإرسال تجريبي إلى أن يجهز النموذج.",
+ ready:"نموذج Gemma المحلي جاهز",
+ thinking:"جاري توليد رد من نموذج Gemma على الجهاز...",
+ import_error:"تعذر استيراد النموذج. تأكد من الملف والمساحة المتاحة. الردود تجريبية حالياً.",
+ load_error:"تعذر تشغيل النموذج. اختر ملف Gemma بصيغة .task متوافقاً مع جهازك. الردود تجريبية حالياً.",
+ no_picker:"ماكو تطبيق ملفات لاختيار النموذج. الردود تجريبية حالياً.",
+ retry_import:"جاري إنهاء الاستيراد السابق. جرّب مرة ثانية بعد لحظات. الردود تجريبية حالياً."
+};
+
+function postToModel(message){
+    try{
+        if(!bridge || typeof bridge.postMessage!=="function") return false;
+        bridge.postMessage(JSON.stringify(message));
+        return true;
+    }catch(_){return false;}
+}
+
+if(bridge && typeof bridge.postMessage==="function"){
+    bridge.onmessage=function(event){
+        var notice;
+        try{notice=JSON.parse(event.data);}catch(_){return;}
+        if(!notice || typeof notice!=="object") return;
+        if(notice.type==="status" && Object.prototype.hasOwnProperty.call(modelStatus,notice.phase)){
+            state=notice.phase;
+            modelReady=notice.ready===true;
+            statusBox.textContent=modelStatus[state];
+            modelPicker.hidden=modelReady;
+            modelPicker.disabled=notice.busy===true;
+            send.disabled=state==="thinking" || pending!==null;
+        }else if(notice.type==="answer" && pending!==null && notice.id===pending.id && typeof notice.text==="string"){
+            var question=pending.text;
+            pending=null;
+            send.disabled=state==="thinking";
+            addMessage(notice.ok===true ? "رد من نموذج Gemma المحلي: "+notice.text : notice.text,"bot");
+            if(notice.ok!==true && !input.value) input.value=question;
+        }
+    };
+    if(postToModel({type:"hello"})) modelPicker.hidden=false;
+    modelPicker.onclick=function(){postToModel({type:"pick"});};
+}
 
 function addMessage(text,type){
 
@@ -217,17 +282,34 @@ chat.scrollTop=chat.scrollHeight;
 function sendMessage(){
 
 var text=input.value.trim();
+if(send.disabled) return;
 
 if(text===""){
 input.focus();
 return;
 }
 
+if(modelReady && text.length>4000){
+    statusBox.textContent="قصّر رسالتك إلى ٤٠٠٠ حرف حتى يقدر النموذج يستلمها.";
+    return;
+}
 welcome.style.display="none";
 
 addMessage(text,"user");
 
 input.value="";
+
+if(modelReady){
+    pending={id:++requestId,text:text};
+    send.disabled=true;
+    if(!postToModel({type:"ask",id:pending.id,text:text})){
+        pending=null;
+        send.disabled=false;
+        input.value=text;
+        addMessage("تعذر الاتصال بالنموذج المحلي. حاول مرة ثانية.","bot");
+    }
+    return;
+}
 
 setTimeout(function(){
 
@@ -240,7 +322,7 @@ addMessage(
 
 }
 
-document.getElementById("send").onclick=sendMessage;
+send.onclick=sendMessage;
 
 document.getElementById("newChat").onclick=function(){
 location.reload();
