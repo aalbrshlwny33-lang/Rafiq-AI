@@ -13,9 +13,17 @@ android {
         targetSdk 34
         versionCode 3
         versionName "1.2"
+        manifestPlaceholders = [rafiqAppLabel: "رفيق AI"]
     }
 
     buildTypes {
+        preview {
+            initWith debug
+            applicationIdSuffix '.preview'
+            manifestPlaceholders = [rafiqAppLabel: "رفيق AI تجريبي"]
+            matchingFallbacks = ['debug']
+        }
+
         release {
             minifyEnabled false
         }
