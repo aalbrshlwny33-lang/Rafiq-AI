@@ -1,38 +1,28 @@
-plugins {
-    id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
-}
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-android {
-    namespace 'com.rafiq.ai'
-    compileSdk 34
+    <application
+        android:allowBackup="false"
+        android:label="رفيق AI"
+        android:hardwareAccelerated="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
 
-    defaultConfig {
-        applicationId "com.rafiq.ai"
-        minSdk 24
-        targetSdk 34
-        versionCode 1
-        versionName "1.0"
-    }
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
 
-    buildTypes {
-        release {
-            minifyEnabled false
-        }
-    }
+            <intent-filter>
 
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
+                <action android:name="android.intent.action.MAIN" />
 
-    kotlinOptions {
-        jvmTarget = '1.8'
-    }
-}
+                <category android:name="android.intent.category.LAUNCHER" />
 
-dependencies {
-    implementation 'androidx.core:core-ktx:1.12.0'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'androidx.webkit:webkit:1.8.0'
-}
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+</manifest>
