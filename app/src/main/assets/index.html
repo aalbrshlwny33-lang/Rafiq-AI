@@ -3,14 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
-content="width=device-width, initial-scale=1">
+content="width=device-width, initial-scale=1.0">
 
 <title>رفيق AI</title>
 
 <style>
-*{
-box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 body{
 margin:0;
@@ -18,7 +16,6 @@ background:#0d0d18;
 color:white;
 font-family:Arial,sans-serif;
 height:100vh;
-height:100dvh;
 display:flex;
 flex-direction:column;
 overflow:hidden;
@@ -26,192 +23,115 @@ overflow:hidden;
 
 header{
 display:flex;
-align-items:center;
 justify-content:space-between;
-background:#171726;
-padding:16px;
-border-bottom:1px solid #303047;
+align-items:center;
+padding:15px;
+background:#191929;
 }
 
 .logo{
 font-size:23px;
+color:#bd94ff;
 font-weight:bold;
-color:#bf9aff;
 }
 
 button{
-border:none;
+background:#303047;
 color:white;
-font-family:inherit;
-cursor:pointer;
-}
-
-.icon{
-background:#292940;
-border-radius:14px;
-width:45px;
-height:45px;
-font-size:23px;
+border:none;
+border-radius:15px;
+padding:13px;
+font-size:20px;
 }
 
 #chat{
 flex:1;
-overflow-y:auto;
-padding:17px;
 min-height:0;
+overflow-y:auto;
+padding:15px;
 }
 
-.welcome{
+#welcome{
 text-align:center;
-padding-top:35px;
+padding-top:50px;
 }
 
 .robot{
-width:100px;
-height:100px;
-margin:auto;
-border-radius:30px;
-background:linear-gradient(135deg,#995aff,#5432cf);
-display:flex;
-justify-content:center;
-align-items:center;
-font-size:55px;
-box-shadow:0 0 35px #7744dd55;
+font-size:75px;
 }
 
-h1{
-font-size:27px;
-margin-top:25px;
-color:#c5a6ff;
-}
-
-.subtitle{
-color:#aaaac0;
-font-size:17px;
-}
-
-.cards{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px;
-margin-top:35px;
+h2{
+color:#bd94ff;
 }
 
 .card{
-background:#1c1c30;
-border:1px solid #353550;
-border-radius:18px;
-padding:22px 8px;
-font-size:16px;
-}
-
-.card:active{
-background:#59369b;
+display:block;
+width:100%;
+margin:12px 0;
+background:#222239;
+font-size:17px;
+padding:18px;
 }
 
 .message{
-width:fit-content;
-max-width:88%;
-padding:14px;
-border-radius:20px;
-margin-bottom:15px;
-line-height:1.8;
+padding:15px;
+margin:12px 0;
+border-radius:19px;
+max-width:85%;
+line-height:1.7;
 white-space:pre-wrap;
 overflow-wrap:anywhere;
-font-size:17px;
 }
 
 .user{
-background:linear-gradient(135deg,#8c50eb,#6032c4);
+background:#7139d8;
 margin-left:auto;
 }
 
 .bot{
-background:#222238;
+background:#25253d;
 margin-right:auto;
-}
-
-.copy{
-display:block;
-background:transparent;
-color:#d3beff;
-font-size:12px;
-margin-top:8px;
 }
 
 footer{
 padding:12px;
-background:#0d0d18;
 }
 
-.input-box{
+.inputbox{
 display:flex;
 align-items:center;
-gap:10px;
-background:#1d1d30;
-border:1px solid #393959;
-border-radius:28px;
+background:#202034;
+border-radius:30px;
 padding:8px;
+border:1px solid #45456a;
 }
 
 textarea{
 flex:1;
 min-width:0;
 background:transparent;
+color:white;
 border:none;
 outline:none;
-color:white;
 font-size:17px;
-font-family:inherit;
+padding:10px;
 resize:none;
-padding:9px;
 }
 
-.send{
-width:46px;
-height:46px;
+#send{
+background:#8548ed;
 border-radius:50%;
-background:linear-gradient(135deg,#aa72ff,#6535df);
-font-size:26px;
+width:48px;
+height:48px;
+padding:0;
+font-size:25px;
 }
 
-.note{
+#status{
 text-align:center;
-font-size:11px;
-color:#9999b5;
-margin-top:10px;
-}
-
-#history{
-position:fixed;
-inset:0;
-background:#121220;
-padding:20px;
-z-index:20;
-overflow-y:auto;
-}
-
-[hidden]{
-display:none!important;
-}
-
-.history-item{
-width:100%;
-padding:16px;
-margin-bottom:10px;
-border-radius:15px;
-background:#272740;
-text-align:right;
-font-size:16px;
-overflow-wrap:anywhere;
-}
-
-.delete{
-background:#852c45;
-padding:14px;
-border-radius:12px;
-margin-top:20px;
-font-size:15px;
+font-size:13px;
+color:#ffbd55;
+margin:8px;
 }
 </style>
 </head>
@@ -219,136 +139,112 @@ font-size:15px;
 <body>
 
 <header>
-<button class="icon"
-onclick="showHistory()">☰</button>
-
+<button id="menu">☰</button>
 <div class="logo">✦ رفيق AI</div>
-
-<button class="icon"
-onclick="newChat()">＋</button>
+<button id="newChat">＋</button>
 </header>
 
-<main id="chat"></main>
+<div id="chat">
 
-<footer>
+<div id="welcome">
 
-<div class="input-box">
+<div class="robot">🤖</div>
 
-<textarea
-id="input"
-rows="1"
-dir="auto"
-placeholder="اكتب رسالتك هنا..."></textarea>
+<h2>مرحباً، أنا رفيقك</h2>
 
-<button class="send"
-onclick="sendMessage()">↑</button>
+<p>كيف يمكنني مساعدتك اليوم؟</p>
+
+<button class="card" id="write">
+📝 كتابة مقال
+</button>
+
+<button class="card" id="translate">
+🌍 ترجمة النصوص
+</button>
+
+<button class="card" id="code">
+💻 البرمجة
+</button>
+
+<button class="card" id="study">
+📚 المساعدة في الدراسة
+</button>
 
 </div>
 
-<div class="note" id="status">
-رفيق AI • نسخة تجريبية
+</div>
+
+<footer>
+
+<div class="inputbox">
+
+<textarea
+id="message"
+rows="1"
+placeholder="اكتب رسالتك هنا..."></textarea>
+
+<button id="send">↑</button>
+
+</div>
+
+<div id="status">
+🟠 بانتظار تشغيل النظام
 </div>
 
 </footer>
 
-<section id="history" hidden>
-
-<button class="icon"
-onclick="closeHistory()">✕</button>
-
-<h2>💬 محادثاتي</h2>
-
-<div id="historyList"></div>
-
-<button class="delete"
-onclick="askDelete()">
-🗑 حذف جميع المحادثات
-</button>
-
-<div id="confirmDelete" hidden>
-
-<p>هل تريد حذف جميع المحادثات؟</p>
-
-<button class="delete"
-onclick="clearAll()">تأكيد الحذف</button>
-
-<button class="icon"
-onclick="cancelDelete()">✕</button>
-
-</div>
-
-</section>
-
 <script>
-const chat=document.getElementById("chat");
-const input=document.getElementById("input");
-const panel=document.getElementById("history");
+(function(){
 
-let conversations=[];
-let current=-1;
+var chat=document.getElementById("chat");
+var input=document.getElementById("message");
+var statusBox=document.getElementById("status");
+var welcome=document.getElementById("welcome");
 
-try{
-const saved=JSON.parse(
-localStorage.getItem("rafiq_chats")||"[]"
+function addMessage(text,type){
+
+var box=document.createElement("div");
+
+box.className="message "+type;
+box.textContent=text;
+box.dir="auto";
+
+chat.appendChild(box);
+
+chat.scrollTop=chat.scrollHeight;
+}
+
+function sendMessage(){
+
+var text=input.value.trim();
+
+if(text===""){
+input.focus();
+return;
+}
+
+welcome.style.display="none";
+
+addMessage(text,"user");
+
+input.value="";
+
+setTimeout(function(){
+
+addMessage(
+"تم استلام رسالتك بنجاح ✅\nالإرسال يعمل الآن. محرك الذكاء الاصطناعي لم يُربط بعد.",
+"bot"
 );
 
-if(Array.isArray(saved)){
-conversations=saved;
-}
-}catch(e){
-conversations=[];
+},500);
+
 }
 
-function save(){
-try{
-localStorage.setItem(
-"rafiq_chats",
-JSON.stringify(conversations)
-);
-}catch(e){
-document.getElementById("status").textContent=
-"تعذر حفظ المحادثات";
-}
-}
+document.getElementById("send").onclick=sendMessage;
 
-function welcome(){
-chat.innerHTML=`
-<div class="welcome">
+document.getElementById("newChat").onclick=function(){
+location.reload();
+};
 
-<div class="robot">🤖</div>
-
-<h1>مرحباً، أنا رفيقك</h1>
-
-<p class="subtitle">
-كيف يمكنني مساعدتك اليوم؟
-</p>
-
-<div class="cards">
-
-<button class="card"
-onclick="suggest('اكتب لي مقالاً عن ')">
-📝 كتابة مقال
-</button>
-
-<button class="card"
-onclick="suggest('ترجم لي النص التالي: ')">
-🌍 الترجمة
-</button>
-
-<button class="card"
-onclick="suggest('ساعدني في البرمجة: ')">
-💻 البرمجة
-</button>
-
-<button class="card"
-onclick="suggest('اشرح لي هذا الدرس: ')">
-📚 الدراسة
-</button>
-
-<button class="card"
-onclick="suggest('اقترح علي أفكاراً عن ')">
-💡 أفكار جديدة
-</button>
-
-<button class="card"
-onclick="suggest('أريد 
+document.getElementById("menu").onclick=function(){
+statusBox.textContent="✅ 
