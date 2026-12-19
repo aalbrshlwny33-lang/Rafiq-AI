@@ -3,7 +3,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="رفيق AI"
+        android:label="${rafiqAppLabel}"
         android:hardwareAccelerated="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
