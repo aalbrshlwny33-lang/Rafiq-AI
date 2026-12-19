@@ -183,12 +183,12 @@ id="message"
 rows="1"
 placeholder="اكتب رسالتك هنا..."></textarea>
 
-<button id="send">↑</button>
+<button id="send" type="button" aria-label="إرسال">↑</button>
 
 </div>
 
-<div id="status">
-🟠 بانتظار تشغيل النظام
+<div id="status" role="status">
+وضع تجريبي: محرك الذكاء الاصطناعي غير متصل
 </div>
 
 </footer>
@@ -232,7 +232,7 @@ input.value="";
 setTimeout(function(){
 
 addMessage(
-"تم استلام رسالتك بنجاح ✅\nالإرسال يعمل الآن. محرك الذكاء الاصطناعي لم يُربط بعد.",
+"رد تجريبي: وصلت رسالتك. محرك الذكاء الاصطناعي غير متصل.",
 "bot"
 );
 
@@ -247,4 +247,10 @@ location.reload();
 };
 
 document.getElementById("menu").onclick=function(){
-statusBox.textContent="✅ 
+statusBox.textContent="القائمة غير متوفرة في النسخة التجريبية.";
+};
+
+})();
+</script>
+</body>
+</html>
