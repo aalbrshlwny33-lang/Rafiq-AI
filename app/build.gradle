@@ -20,7 +20,7 @@ android {
         preview {
             initWith debug
             applicationIdSuffix '.preview'
-            manifestPlaceholders = [rafiqAppLabel: "رفيق AI تجريبي"]
+            manifestPlaceholders = [rafiqAppLabel: "رفيق AI احمد"]
             matchingFallbacks = ['debug']
         }
 
