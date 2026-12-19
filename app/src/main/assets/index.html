@@ -24,6 +24,7 @@ overflow:hidden;
 }
 
 header{
+position:relative;
 display:flex;
 justify-content:space-between;
 align-items:center;
@@ -44,6 +45,63 @@ border:none;
 border-radius:15px;
 padding:13px;
 font-size:20px;
+}
+
+#chat-menu{
+position:absolute;
+inset-inline-start:15px;
+top:calc(100% - 6px);
+width:min(265px,calc(100vw - 30px));
+z-index:3;
+background:#222239;
+border:1px solid #545478;
+border-radius:15px;
+padding:8px;
+box-shadow:0 7px 18px #080811;
+}
+
+#chat-menu button{
+display:block;
+width:100%;
+min-height:44px;
+text-align:start;
+font-size:16px;
+margin:4px 0;
+}
+
+#draft-dialog{
+position:fixed;
+inset:0;
+z-index:4;
+background:#080811c9;
+padding:18px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+#draft-dialog[hidden]{display:none}
+
+#draft-card{
+width:min(100%,370px);
+border-radius:18px;
+background:#24243c;
+border:1px solid #545478;
+padding:22px;
+line-height:1.6;
+}
+
+#draft-card h2{margin:0 0 8px;font-size:21px}
+#draft-card button{min-height:44px;font-size:15px;margin:4px 0}
+#confirm-new{background:#7139d8}
+
+#chat-notice{
+margin:0;
+background:#24243c;
+color:#e2d1ff;
+text-align:center;
+padding:8px 12px;
+font-size:14px;
 }
 
 #chat{
@@ -152,10 +210,23 @@ margin:8px;
 <body>
 
 <header>
-<button id="menu">☰</button>
+<button id="menu" type="button" aria-label="القائمة" aria-controls="chat-menu" aria-expanded="false">☰</button>
 <div class="logo">✦ رفيق AI</div>
-<button id="newChat">＋</button>
+<button id="newChat" type="button" aria-label="محادثة جديدة">＋</button>
+<nav id="chat-menu" aria-label="خيارات الدردشة" hidden>
+<button id="menu-new" type="button">محادثة جديدة</button>
+<button id="menu-model" type="button">نموذج Gemma وحالة التشغيل</button>
+</nav>
 </header>
+<p id="chat-notice" role="status" hidden></p>
+<div id="draft-dialog" hidden>
+<div id="draft-card" role="alertdialog" aria-modal="true" aria-labelledby="draft-title" aria-describedby="draft-message">
+<h2 id="draft-title">محادثة جديدة؟</h2>
+<p id="draft-message">عندك رسالة ما دازّها. تگدر ترجع إلها، أو تبدأ محادثة جديدة وتمسحها.</p>
+<button id="keep-draft" type="button">خلي المسودة</button>
+<button id="confirm-new" type="button">امسحها وابدأ محادثة جديدة</button>
+</div>
+</div>
 
 <div id="chat">
 
@@ -201,7 +272,7 @@ placeholder="اكتب رسالتك هنا..."></textarea>
 </div>
 
 <button id="model-picker" type="button" hidden>اختيار نموذج Gemma من الجهاز</button>
-<div id="status" role="status">
+<div id="status" role="status" tabindex="-1">
 وضع تجريبي: محرك الذكاء الاصطناعي غير متصل
 </div>
 
@@ -221,6 +292,18 @@ var modelReady=false;
 var requestId=0;
 var pending=null;
 var state="demo";
+var chatEpoch=0;
+var noticeTimer;
+var menuButton=document.getElementById("menu");
+var menuPanel=document.getElementById("chat-menu");
+var menuNew=document.getElementById("menu-new");
+var menuModel=document.getElementById("menu-model");
+var newButton=document.getElementById("newChat");
+var noticeBox=document.getElementById("chat-notice");
+var draftDialog=document.getElementById("draft-dialog");
+var keepDraft=document.getElementById("keep-draft");
+var confirmNew=document.getElementById("confirm-new");
+var draftOrigin;
 var modelStatus={
  demo:"وضع تجريبي: محرك الذكاء الاصطناعي غير متصل",
  picking:"اختيار نموذج Gemma متوافق بصيغة .task من الجهاز. الإرسال تجريبي إلى أن يجهز النموذج.",
@@ -255,11 +338,12 @@ if(bridge && typeof bridge.postMessage==="function"){
             modelPicker.disabled=notice.busy===true;
             send.disabled=state==="thinking" || pending!==null;
         }else if(notice.type==="answer" && pending!==null && notice.id===pending.id && typeof notice.text==="string"){
-            var question=pending.text;
+            var completed=pending;
             pending=null;
             send.disabled=state==="thinking";
+            if(completed.epoch!==chatEpoch) return;
             addMessage(notice.ok===true ? "رد من نموذج Gemma المحلي: "+notice.text : notice.text,"bot");
-            if(notice.ok!==true && !input.value) input.value=question;
+            if(notice.ok!==true && !input.value) input.value=completed.text;
         }
     };
     if(postToModel({type:"hello"})) modelPicker.hidden=false;
@@ -300,7 +384,7 @@ addMessage(text,"user");
 input.value="";
 
 if(modelReady){
-    pending={id:++requestId,text:text};
+    pending={id:++requestId,text:text,epoch:chatEpoch};
     send.disabled=true;
     if(!postToModel({type:"ask",id:pending.id,text:text})){
         pending=null;
@@ -311,8 +395,10 @@ if(modelReady){
     return;
 }
 
+var demoEpoch=chatEpoch;
 setTimeout(function(){
 
+if(demoEpoch!==chatEpoch) return;
 addMessage(
 "رد تجريبي: وصلت رسالتك. محرك الذكاء الاصطناعي غير متصل.",
 "bot"
@@ -324,13 +410,72 @@ addMessage(
 
 send.onclick=sendMessage;
 
-document.getElementById("newChat").onclick=function(){
-location.reload();
-};
+function closeMenu(returnFocus){
+    menuPanel.hidden=true;
+    menuButton.setAttribute("aria-expanded","false");
+    if(returnFocus) menuButton.focus();
+}
 
-document.getElementById("menu").onclick=function(){
-statusBox.textContent="القائمة غير متوفرة في النسخة التجريبية.";
+function closeDraft(focus){
+    draftDialog.hidden=true;
+    if(focus) (draftOrigin || newButton).focus();
+}
+
+function resetChat(){
+    chatEpoch++;
+    Array.from(chat.querySelectorAll(".message")).forEach(function(message){message.remove();});
+    input.value="";
+    welcome.style.display="";
+    chat.scrollTop=0;
+    newButton.focus();
+    showNotice("بدأت محادثة جديدة");
+}
+
+function showNotice(text){
+    clearTimeout(noticeTimer);
+    noticeBox.hidden=false;
+    noticeBox.textContent=text;
+    noticeTimer=setTimeout(function(){noticeBox.hidden=true;noticeBox.textContent="";},3500);
+}
+
+function requestNewChat(origin){
+    closeMenu(false);
+    if(input.value.length){
+        draftOrigin=origin;
+        draftDialog.hidden=false;
+        keepDraft.focus();
+    }else{
+        resetChat();
+    }
+}
+
+menuButton.onclick=function(){
+    if(!menuPanel.hidden){closeMenu(true);return;}
+    menuPanel.hidden=false;
+    menuButton.setAttribute("aria-expanded","true");
+    menuNew.focus();
 };
+newButton.onclick=function(){requestNewChat(newButton);};
+menuNew.onclick=function(){requestNewChat(menuButton);};
+menuModel.onclick=function(){
+    closeMenu(false);
+    if(!modelPicker.hidden && !modelPicker.disabled){modelPicker.focus();modelPicker.click();}
+    else showNotice(bridge ? statusBox.textContent : "اختيار النموذج مو متاح بهالنسخة من عرض الويب. الرد التجريبي يشتغل.");
+};
+keepDraft.onclick=function(){closeDraft(false);input.focus();};
+confirmNew.onclick=function(){closeDraft(false);resetChat();};
+document.addEventListener("click",function(event){
+    if(!menuPanel.hidden && !menuPanel.contains(event.target) && !menuButton.contains(event.target)) closeMenu(false);
+});
+document.addEventListener("keydown",function(event){
+    if(!draftDialog.hidden){
+        if(event.key==="Escape"){event.preventDefault();closeDraft(true);}
+        else if(event.key==="Tab"){
+            event.preventDefault();
+            (document.activeElement===keepDraft ? confirmNew : keepDraft).focus();
+        }
+    }else if(event.key==="Escape" && !menuPanel.hidden){closeMenu(true);}
+});
 
 })();
 </script>
